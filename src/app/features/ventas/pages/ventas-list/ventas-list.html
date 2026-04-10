@@ -1,0 +1,95 @@
+<div class="page-header">
+  <h2>Historial de Ventas</h2>
+  <button class="btn-primary" (click)="goToNewSale()">
+    + Nueva Venta
+  </button>
+</div>
+
+<app-data-table
+  [title]="'Últimas Transacciones'"
+  [columns]="columns"
+  [data]="ventasData()"
+  [isLoading]="loading()"
+  [actions]="actions"
+  (onPageChange)="loadData($event)"
+  (onAction)="handleAction($event)">
+</app-data-table>
+
+<app-modal [title]="'Detalle de Venta #' + (selectedVenta()?.id || '')" [(isOpen)]="isDetailOpen">
+
+  @if (loadingDetail()) {
+    <div class="loading-state">
+      <p>Cargando ticket...</p>
+    </div>
+  } @else if (selectedVenta(); as venta) {
+
+    <div class="ticket-container">
+      <div class="ticket-header">
+        <div class="row">
+          <span class="label">Fecha:</span>
+          <span>{{ venta.fechaVenta | date:'medium' }}</span>
+        </div>
+        <div class="row">
+          <span class="label">Cliente:</span>
+          <strong>{{ venta.clienteNombre || 'Público General' }}</strong>
+        </div>
+        <div class="row">
+          <span class="label">Estado:</span>
+          <span class="badge" [class]="venta.status">
+            {{ venta.status }}
+          </span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="ticket-items">
+        <table>
+          <thead>
+          <tr>
+            <th>Cant.</th>
+            <th>Producto</th>
+            <th class="text-right">Total</th>
+          </tr>
+          </thead>
+          <tbody>
+            @for (item of venta.detalles; track item.productoId) {
+              <tr>
+                <td>{{ item.cantidad }}</td>
+                <td>
+                  <div class="prod-name">{{ item.productoNombre || item.nombreProducto }}</div>
+                  <div class="prod-price">{{ item.precioUnitario | currency:'USD' }} c/u</div>
+                </td>
+                <td class="text-right">
+                  {{ (item.subtotal || item.subtotalLinea) | currency:'USD' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="divider">
+
+      <div class="ticket-footer">
+        <div class="row">
+          <span>Subtotal</span>
+          <span>{{ venta.subtotal | currency:'USD' }}</span>
+        </div>
+        <div class="row">
+          <span>IVA</span>
+          <span>{{ venta.impuestos | currency:'USD' }}</span>
+        </div>
+        <div class="total-row">
+          <span>TOTAL</span>
+          <span class="amount">{{ venta.total | currency:'USD' }}</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-print" (click)="isDetailOpen.set(false)">Cerrar Ticket</button>
+      </div>
+    </div>
+
+  }
+</app-modal>

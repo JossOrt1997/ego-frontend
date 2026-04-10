@@ -1,0 +1,37 @@
+<div class="premium-container">
+
+  <header class="header">
+    <h2>Módulos Adicionales</h2>
+    <p>Potencia tu negocio con nuestras herramientas avanzadas.</p>
+  </header>
+
+  @if (!isPro()) {
+    <div class="upsell-banner">
+      <div class="content">
+        <h3>🚀 Pásate a PRO</h3>
+        <p>Desbloquea todos los módulos, soporte prioritario y sin límites.</p>
+      </div>
+      <button class="btn-upgrade" (click)="upgrade()">Mejorar Plan Ahora</button>
+    </div>
+  }
+
+  <div class="modules-grid">
+    @for (mod of modules(); track mod.id) {
+      <div class="module-card" [class.locked]="!isPro()">
+
+        <div class="icon">📦</div> <h3>{{ mod.nombre }}</h3>
+        <p>{{ mod.descripcion }}</p>
+
+        @if (isPro()) {
+          <button class="btn-access">Acceder</button>
+        } @else {
+          <div class="lock-overlay">
+            <span>🔒 Bloqueado</span>
+          </div>
+        }
+
+      </div>
+    }
+  </div>
+
+</div>

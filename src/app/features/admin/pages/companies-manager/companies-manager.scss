@@ -1,0 +1,130 @@
+// Variables
+$primary-blue: #005A9C;
+$primary-dark: #003D6B;
+$text-color: #334155;
+$border-color: #cbd5e1;
+$bg-hover: #f1f5f9;
+$info-bg: #eff6ff;
+
+// --- Header ---
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+
+  h2 {
+    color: $primary-dark;
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+}
+
+// --- Formulario en el Modal ---
+.form-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+// Bloque de información de solo lectura
+.info-block {
+  background-color: $info-bg;
+  // 👇 CAMBIO AQUÍ: Usamos mix() en lugar de lighten() para evitar el warning
+  // Mezclamos 85% de blanco con el azul primario
+  border: 1px solid mix(#ffffff, $primary-blue, 85%);
+  padding: 12px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    font-size: 0.75rem;
+    color: $primary-blue;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  strong {
+    font-size: 1.1rem;
+    color: $primary-dark;
+  }
+}
+
+// --- Inputs y Selects ---
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $text-color;
+  }
+
+  select {
+    padding: 10px 12px;
+    border: 1px solid $border-color;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    color: $text-color;
+    background-color: white;
+    width: 100%;
+    cursor: pointer;
+
+    // Custom arrow (Base64 seguro)
+    appearance: none;
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2U9IiMzMzQxNTUiIGNsYXNzPSJ3LTYgaC02Ij48cGF0aCBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Im0xOS41IDguMjUtNy41IDcuNS03LjUtNy41IiAvPjwvc3ZnPg==");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+    padding-right: 2.5rem;
+
+    &:focus {
+      outline: none;
+      border-color: $primary-blue;
+      box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.1);
+    }
+  }
+
+  .hint {
+    font-size: 0.75rem;
+    color: #64748b;
+    font-style: italic;
+  }
+}
+
+// --- Botones del Footer ---
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid $border-color;
+
+  .btn-primary {
+    background-color: $primary-blue;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    &:hover { background-color: $primary-dark; }
+  }
+
+  .btn-secondary {
+    background: white;
+    border: 1px solid $border-color;
+    color: $text-color;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    &:hover { background-color: $bg-hover; }
+  }
+}

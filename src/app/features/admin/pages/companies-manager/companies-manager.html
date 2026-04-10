@@ -1,0 +1,56 @@
+<div class="page-header">
+  <h2>Superadmin: Gestión de Empresas</h2>
+</div>
+
+<app-data-table
+  [title]="'Directorio de Clientes (Tenants)'"
+  [columns]="columns"
+  [data]="companiesData()"
+  [isLoading]="loading()"
+  (onPageChange)="loadData($event)"
+  (onAction)="handleAction($event)">
+</app-data-table>
+
+<app-modal [title]="'Editar Empresa'" [(isOpen)]="isModalOpen">
+  @if (editingCompany(); as empresa) {
+    <form (ngSubmit)="saveChanges()" class="form-vertical">
+
+      <div class="info-block">
+        <label>Empresa:</label>
+        <strong>{{ empresa.name }}</strong>
+      </div>
+
+      <div class="form-group">
+        <label>Estatus del Servicio</label>
+        <select [(ngModel)]="empresa.status" name="status">
+          <option value="ACTIVE">✅ Activa</option>
+          <option value="INACTIVE">⛔ Suspendida</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Plan de Suscripción</label>
+        <select [(ngModel)]="empresa.planType" name="plan">
+          <option value="FREE">Gratuito</option>
+          <option value="PRO">Premium</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Giro Comercial (Roles Automáticos)</label>
+        <select [(ngModel)]="empresa.tipoEmpresa" name="giro">
+          @for (tipo of tiposEmpresa; track tipo) {
+            <option [value]="tipo">{{ tipo }}</option>
+          }
+        </select>
+        <small class="hint">Cambiar esto puede resetear permisos predeterminados.</small>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="isModalOpen.set(false)">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar Cambios</button>
+      </div>
+
+    </form>
+  }
+</app-modal>

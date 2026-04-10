@@ -1,0 +1,22 @@
+{
+  "name": "IDA Frontend (Angular 21)",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "editor.formatOnSave": true
+      },
+      "extensions": [
+        "angular.ng-template",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint"
+      ]
+    }
+  },
+  "forwardPorts": [4200],
+  "postCreateCommand": "npm install",
+  "remoteUser": "node"
+}

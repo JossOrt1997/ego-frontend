@@ -1,0 +1,128 @@
+<div class="app-container">
+
+  <aside class="sidebar">
+
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="icon">💠</span>
+        <span class="text">IDA System</span>
+      </div>
+      @if (isPro()) {
+        <span class="badge-pro">PRO</span>
+      } @else {
+        <span class="badge-free">FREE</span>
+      }
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul>
+
+        <li>
+          <a routerLink="/dashboard" routerLinkActive="active">
+            <i class="icon">📊</i> Dashboard
+          </a>
+        </li>
+
+        <li class="section-title">Negocio</li>
+
+        <li>
+          <a routerLink="/ventas" routerLinkActive="active">
+            <i class="icon">💰</i> Ventas (POS)
+          </a>
+        </li>
+        <li>
+          <a routerLink="/clientes" routerLinkActive="active">
+            <i class="icon">👥</i> Clientes
+          </a>
+        </li>
+        <li>
+          <a routerLink="/productos" routerLinkActive="active">
+            <i class="icon">📦</i> Productos
+          </a>
+        </li>
+        <li>
+          <a routerLink="/categorias" routerLinkActive="active">
+            <i class="icon">🏷️</i> Categorías
+          </a>
+        </li>
+        <li>
+          <a routerLink="/almacenes" routerLinkActive="active">
+            <i class="icon">🏭</i> Almacenes
+          </a>
+        </li>
+        <li>
+          <a routerLink="/inventario" routerLinkActive="active">
+            <i class="icon">📋</i> Reporte Stock
+          </a>
+        </li>
+
+        <li class="section-title">Administración</li>
+
+        <li>
+          <a routerLink="/usuarios" routerLinkActive="active">
+            <i class="icon">🛡️</i> Usuarios
+          </a>
+        </li>
+
+        <li>
+          <a routerLink="/auditoria" routerLinkActive="active">
+            <i class="icon">📜</i> Auditoría
+          </a>
+        </li>
+
+        @if (currentUser()?.rol === 'ADMIN') {
+          <li>
+            <a routerLink="/admin/roles" routerLinkActive="active">
+              <i class="icon">🔑</i> Roles y Permisos
+            </a>
+          </li>
+        }
+
+        @if (currentUser()?.rol === 'SUPER_ADMIN') {
+          <li class="section-title">Global (Super)</li>
+          <li>
+            <a routerLink="/superadmin/empresas" routerLinkActive="active">
+              <i class="icon">🏢</i> Empresas
+            </a>
+          </li>
+          <li>
+            <a routerLink="/superadmin/modulos" routerLinkActive="active">
+              <i class="icon">🧩</i> Gestión Módulos
+            </a>
+          </li>
+        }
+
+        <li class="section-title">Premium</li>
+        <li>
+          <a routerLink="/modulos" routerLinkActive="active" class="link-premium">
+            <i class="icon">💎</i> Módulos Extra
+            @if (!isPro()) { <span class="lock">🔒</span> }
+          </a>
+        </li>
+
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info" routerLink="/perfil" style="cursor: pointer;" title="Ir a Mi Perfil">
+        <div class="avatar">{{ currentUser()?.email?.charAt(0)?.toUpperCase() }}</div>
+        <div class="details">
+          <span class="name">{{ displayName }}</span>
+          <span class="email">{{ currentUser()?.email }}</span>
+        </div>
+      </div>
+      <button class="btn-logout" (click)="logout()" title="Cerrar Sesión">
+        🚪
+      </button>
+    </div>
+
+  </aside>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <app-toast-container></app-toast-container>
+  <app-global-confirm></app-global-confirm>
+
+</div>

@@ -1,0 +1,131 @@
+// Variables locales
+$border-color: #e2e8f0;
+$header-bg: #f8fafc;
+$primary-blue: #005A9C;
+$text-color: #334155;
+
+.table-container {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  overflow: hidden;
+  border: 1px solid $border-color;
+}
+
+.table-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid $border-color;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h3 {
+    margin: 0;
+    color: $primary-blue;
+    font-size: 1.1rem;
+  }
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  color: $text-color;
+
+  th {
+    background: $header-bg;
+    padding: 12px 24px;
+    text-align: left;
+    font-weight: 600;
+    color: #64748b;
+    border-bottom: 1px solid $border-color;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 24px;
+    border-bottom: 1px solid $border-color;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tr:hover td {
+    background-color: #f1f5f9;
+  }
+}
+
+.actions-cell {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-icon {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 1.1rem;
+  transition: background 0.2s;
+
+  &:hover {
+    background-color: #e2e8f0;
+  }
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &.ACTIVO, &.ACTIVE { background: #dcfce7; color: #166534; }
+  &.INACTIVO, &.INACTIVE { background: #fee2e2; color: #991b1b; }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.pagination {
+  padding: 12px 24px;
+  border-top: 1px solid $border-color;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f8fafc;
+
+  .page-controls button {
+    padding: 6px 12px;
+    margin-left: 8px;
+    border: 1px solid $border-color;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &:hover:not(:disabled) {
+      background-color: #e2e8f0;
+    }
+  }
+}
+
+.loading-overlay {
+  padding: 40px;
+  text-align: center;
+  color: $primary-blue;
+}

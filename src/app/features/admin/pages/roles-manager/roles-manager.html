@@ -1,0 +1,49 @@
+<div class="page-container">
+  <h2>Gestión de Roles y Permisos</h2>
+  <p class="subtitle">Define qué pueden hacer tus empleados en el sistema.</p>
+
+  <div class="roles-grid">
+    @for (rol of roles(); track rol.id) {
+      <div class="role-card">
+        <div class="role-header">
+          <h3>{{ rol.nombre }}</h3>
+          <span class="role-id">ID: {{ rol.id }}</span>
+        </div>
+        <p>{{ rol.descripcion || 'Sin descripción' }}</p>
+        <button class="btn-edit" (click)="openEdit(rol)">Gestionar Permisos</button>
+      </div>
+    }
+  </div>
+</div>
+
+<app-modal
+  [title]="'Permisos para: ' + (currentRol()?.nombre)"
+  [(isOpen)]="isModalOpen">
+
+  <div class="permissions-matrix">
+    @for (grupo of catalogo; track grupo.module) {
+      <div class="perm-group">
+        <h4>{{ grupo.label }}</h4>
+        <div class="checks">
+          @for (accion of grupo.actions; track accion) {
+            @let codigo = grupo.module + '_' + accion;
+
+            <label class="check-item">
+              <input type="checkbox"
+                     [checked]="isChecked(codigo)"
+                     (change)="togglePermiso(codigo)">
+              <span>{{ accion | titlecase }}</span>
+            </label>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="modal-footer">
+    <button class="btn-primary" (click)="savePermisos()" [disabled]="isSubmitting()">
+      {{ isSubmitting() ? 'Guardando...' : 'Guardar Cambios' }}
+    </button>
+  </div>
+
+</app-modal>

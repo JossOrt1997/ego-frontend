@@ -1,0 +1,38 @@
+<div class="page-header">
+  <div>
+    <h2>Bitácora de Auditoría</h2>
+    <p class="subtitle">Registro histórico de todas las acciones del sistema.</p>
+  </div>
+</div>
+
+<app-data-table
+  [title]="'Eventos Recientes'"
+  [columns]="columns"
+  [data]="logsData()"
+  [isLoading]="loading()"
+  [actions]="actions"
+  (onPageChange)="loadData($event)"
+  (onAction)="handleAction($event)">
+</app-data-table>
+
+<app-modal
+  [title]="'Detalle del Evento #' + (selectedLog()?.id || '')"
+  [(isOpen)]="isDetailOpen">
+
+  @if (selectedLog(); as log) {
+    <div class="log-details">
+      <div class="meta-row">
+        <strong>IP Origen:</strong> {{ log.ip }}
+      </div>
+
+      <div class="json-viewer">
+        <label>Datos Técnicos:</label>
+        <pre>{{ log.detalles | json }}</pre>
+      </div>
+
+      <div class="actions-right">
+        <button class="btn-secondary" (click)="isDetailOpen.set(false)">Cerrar</button>
+      </div>
+    </div>
+  }
+</app-modal>

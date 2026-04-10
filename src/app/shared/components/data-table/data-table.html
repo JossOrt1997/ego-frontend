@@ -1,0 +1,107 @@
+<div class="table-container">
+  <div class="table-header">
+    <h3>{{ title() }}</h3>
+    <div class="header-actions">
+      <ng-content select="[header-actions]"></ng-content>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-overlay">
+      <div class="spinner"></div>
+      <p>Cargando datos...</p>
+    </div>
+  }
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+      <tr>
+        @for (col of columns(); track col.key) {
+          <th>{{ col.label }}</th>
+        }
+        @if (actions().length > 0) {
+          <th class="actions-col">Acciones</th>
+        }
+      </tr>
+      </thead>
+
+      <tbody>
+        @for (row of rows; track row.id) {
+          <tr>
+            @for (col of columns(); track col.key) {
+              <td>
+                @switch (col.type) {
+                  @case ('currency') {
+                    {{ getProperty(row, col.key) | currency:'USD':'symbol' }}
+                  }
+                  @case ('date') {
+                    {{ parseDate(getProperty(row, col.key)) | date:'dd/MM/yyyy HH:mm' }}
+                  }
+                  @case ('badge') {
+                    <span class="badge" [class]="getBadgeClass(getProperty(row, col.key))">
+                      @if (getProperty(row, col.key) === true) {
+                        Sí
+                      } @else if (getProperty(row, col.key) === false) {
+                        No
+                      } @else {
+                        {{ getProperty(row, col.key) }}
+                      }
+                    </span>
+                  }
+                  @default {
+                    {{ getProperty(row, col.key) }}
+                  }
+                }
+              </td>
+            }
+
+            @if (actions().length > 0) {
+              <td class="actions-cell">
+                @for (act of actions(); track act.action) {
+                  <button
+                    class="btn-icon"
+                    [title]="act.label"
+                    (click)="handleAction(act.action, row)">
+                    {{ act.icon }}
+                  </button>
+                }
+              </td>
+            }
+          </tr>
+        } @empty {
+          @if (!isLoading()) {
+            <tr>
+              <td [attr.colspan]="columns().length + (actions().length > 0 ? 1 : 0)" class="empty-state">
+                No hay registros para mostrar.
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (data()) {
+    <div class="pagination">
+      <span class="page-info">
+        Página {{ currentPage + 1 }} de {{ totalPages }}
+        (Total: {{ data()?.totalElements }})
+      </span>
+
+      <div class="page-controls">
+        <button
+          [disabled]="currentPage === 0 || isLoading()"
+          (click)="changePage(currentPage - 1)">
+          Anterior
+        </button>
+
+        <button
+          [disabled]="data()?.last || isLoading()"
+          (click)="changePage(currentPage + 1)">
+          Siguiente
+        </button>
+      </div>
+    </div>
+  }
+</div>

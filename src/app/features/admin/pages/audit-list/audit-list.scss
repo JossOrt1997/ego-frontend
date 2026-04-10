@@ -1,0 +1,63 @@
+// Variables
+$primary-dark: #003D6B;
+$text-color: #334155;
+$code-bg: #1e293b;
+$code-text: #a5b4fc;
+
+.page-header {
+  margin-bottom: 24px;
+  h2 { color: $primary-dark; margin: 0; font-size: 1.5rem; }
+  .subtitle { margin: 4px 0 0; color: #64748b; font-size: 0.9rem; }
+}
+
+.log-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.meta-row {
+  font-size: 0.9rem;
+  color: $text-color;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.json-viewer {
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    color: $text-color;
+  }
+
+  pre {
+    background-color: $code-bg;
+    color: $code-text;
+    padding: 16px;
+    border-radius: 8px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.85rem;
+    overflow-x: auto; // Scroll horizontal si el JSON es ancho
+    max-height: 400px;
+    overflow-y: auto;
+    white-space: pre-wrap; // Ajuste de línea
+  }
+}
+
+.actions-right {
+  display: flex;
+  justify-content: flex-end;
+
+  .btn-secondary {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    color: $text-color;
+    &:hover { background: #e2e8f0; }
+  }
+}

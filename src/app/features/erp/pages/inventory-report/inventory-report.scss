@@ -1,0 +1,142 @@
+// Variables locales (Idealmente esto iría en un styles/_variables.scss global)
+$primary-blue: #005A9C;
+$primary-dark: #003D6B;
+$text-color: #334155;
+$border-color: #cbd5e1;
+$bg-hover: #f1f5f9;
+$error-color: #ef4444;
+
+// --- Encabezado de la Página ---
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+
+  h2 {
+    color: $primary-dark;
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+}
+
+// --- Botones ---
+.btn-primary {
+  background-color: $primary-blue;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.2s;
+
+  &:hover:not(:disabled) {
+    background-color: $primary-dark;
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+.btn-secondary {
+  background: white;
+  border: 1px solid $border-color;
+  color: $text-color;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: $bg-hover;
+  }
+}
+
+// --- Grid del Formulario (Modal) ---
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr; // Dos columnas iguales
+  gap: 16px;
+  padding-top: 8px;
+
+  // Clase para que un campo ocupe todo el ancho (ej. Descripción)
+  .full-width {
+    grid-column: 1 / -1;
+  }
+}
+
+// --- Grupos de Inputs ---
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $text-color;
+  }
+
+  // Estilos para Input y Select
+  input, select {
+    padding: 10px 12px;
+    border: 1px solid $border-color;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    color: $text-color;
+    background-color: white;
+    transition: all 0.2s;
+    width: 100%; // Asegura que llene la celda del grid
+    box-sizing: border-box;
+
+    &:focus {
+      outline: none;
+      border-color: $primary-blue;
+      box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.1);
+    }
+
+    &::placeholder {
+      color: #94a3b8;
+    }
+  }
+
+  // Estilo específico para Select (flechita)
+  select {
+    appearance: none; // Quita el estilo nativo feo
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+    padding-right: 2.5rem;
+  }
+}
+
+// --- Mensajes de Error ---
+.error-msg {
+  color: $error-color;
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+
+// --- Footer del Formulario ---
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid $border-color;
+}
+.subtitle {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}

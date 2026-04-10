@@ -1,0 +1,101 @@
+<div class="page-header">
+  <h2>Catálogo de Productos</h2>
+  <button class="btn-primary" (click)="openModal()">
+    + Nuevo Producto
+  </button>
+</div>
+
+<app-data-table
+  [title]="'Inventario General'"
+  [columns]="columns"
+  [data]="productosData()"
+  [isLoading]="loading()"
+  [actions]="actions"
+  (onPageChange)="loadData($event)"
+  (onAction)="handleAction($event)">
+</app-data-table>
+
+<app-modal
+  [title]="currentId() ? 'Editar Producto' : 'Crear Producto'"
+  [(isOpen)]="isModalOpen">
+
+  <form [formGroup]="productoForm" (ngSubmit)="onSubmit()" class="form-grid">
+
+    <div class="form-group">
+      <label>SKU (Código)</label>
+      <input formControlName="sku" placeholder="Ej. PROD-001">
+      @if (productoForm.get('sku')?.hasError('serverError')) {
+        <span class="error-msg">{{ productoForm.get('sku')?.getError('serverError') }}</span>
+      }
+    </div>
+
+    <div class="form-group">
+      <label>Nombre del Producto</label>
+      <input formControlName="nombre" placeholder="Ej. Coca Cola 600ml">
+    </div>
+
+    <div class="form-group full-width">
+      <label>Categoría</label>
+      <select formControlName="categoriaId">
+        <option [ngValue]="null" disabled>Selecciona una categoría</option>
+        @for (cat of categorias(); track cat.id) {
+          <option [value]="cat.id">{{ cat.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Precio Compra (Costo)</label>
+      <input type="number" formControlName="precioCompra" min="0">
+    </div>
+
+    <div class="form-group">
+      <label>Precio Venta</label>
+      <input type="number" formControlName="precioVenta" min="0">
+    </div>
+
+    <div class="form-group full-width">
+      <label>Descripción</label>
+      <input formControlName="descripcion" placeholder="Detalles adicionales...">
+    </div>
+
+    <div class="form-actions full-width">
+      <button type="button" class="btn-secondary" (click)="isModalOpen.set(false)">Cancelar</button>
+      <button type="submit" class="btn-primary" [disabled]="productoForm.invalid || isSubmitting()">
+        {{ isSubmitting() ? 'Guardando...' : 'Guardar Producto' }}
+      </button>
+    </div>
+  </form>
+</app-modal>
+
+<app-modal
+  [title]="'Entrada de Inventario: ' + selectedProduct()?.sku"
+  [(isOpen)]="isStockModalOpen">
+
+  <form [formGroup]="stockForm" (ngSubmit)="submitStock()" class="form-grid">
+
+    <div class="form-group full-width">
+      <label>Almacén Destino</label>
+      <select formControlName="almacenId">
+        <option [ngValue]="null" disabled>Selecciona Almacén</option>
+        @for (alm of almacenes(); track alm.id) {
+          <option [value]="alm.id">{{ alm.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group full-width">
+      <label>Cantidad a Agregar (+)</label>
+      <input type="number" formControlName="cantidad" min="1" placeholder="Ej. 50">
+      <small class="hint">Esto sumará unidades al stock actual.</small>
+    </div>
+
+    <div class="form-actions full-width">
+      <button type="button" class="btn-secondary" (click)="isStockModalOpen.set(false)">Cancelar</button>
+      <button type="submit" class="btn-primary" [disabled]="stockForm.invalid || isSubmitting()">
+        {{ isSubmitting() ? 'Procesando...' : 'Confirmar Entrada' }}
+      </button>
+    </div>
+
+  </form>
+</app-modal>

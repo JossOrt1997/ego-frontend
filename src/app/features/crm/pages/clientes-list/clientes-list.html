@@ -1,0 +1,67 @@
+<div class="page-header">
+  <h2>Gestión de Clientes</h2>
+  <button class="btn-primary" (click)="openModal()">
+    + Nuevo Cliente
+  </button>
+</div>
+
+<app-data-table
+  [title]="'Listado de Clientes'"
+  [columns]="columns"
+  [data]="clientesData()"
+  [isLoading]="loading()"
+  (onPageChange)="loadData($event)"
+  (onAction)="handleAction($event)">
+</app-data-table>
+
+<app-modal
+  [title]="currentId() ? 'Editar Cliente' : 'Registrar Nuevo Cliente'"
+  [(isOpen)]="isModalOpen">
+
+  <form [formGroup]="clienteForm" (ngSubmit)="onSubmit()" class="form-grid">
+
+    <div class="form-group full-width">
+      <label>Nombre Comercial / Empresa</label>
+      <input formControlName="nombreComercial" placeholder="Ej. Abarrotes Don Pepe">
+    </div>
+
+    <div class="form-group">
+      <label>Nombre del Contacto</label>
+      <input formControlName="nombre" placeholder="Juan">
+    </div>
+    <div class="form-group">
+      <label>Apellido</label>
+      <input formControlName="apellido" placeholder="Pérez">
+    </div>
+
+    <div class="form-group">
+      <label>RFC</label>
+      <input formControlName="rfc" placeholder="XAXX010101000">
+
+      @if (clienteForm.get('rfc')?.hasError('serverError')) {
+        <span class="text-red-500 text-xs">
+          {{ clienteForm.get('rfc')?.getError('serverError') }}
+        </span>
+      }
+    </div>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" formControlName="emailContacto" placeholder="juan@ejemplo.com">
+    </div>
+
+    <div class="form-group">
+      <label>Teléfono</label>
+      <input formControlName="telefonoContacto" placeholder="55 1234 5678">
+    </div>
+
+    <div class="form-actions full-width">
+      <button type="button" class="btn-secondary" (click)="isModalOpen.set(false)">Cancelar</button>
+
+      <button type="submit" class="btn-primary" [disabled]="clienteForm.invalid || isSubmitting()">
+        {{ isSubmitting() ? 'Guardando...' : (currentId() ? 'Actualizar' : 'Guardar') }}
+      </button>
+    </div>
+  </form>
+
+</app-modal>

@@ -1,0 +1,55 @@
+<div class="profile-container">
+  <h2>Mi Perfil</h2>
+
+  <div class="grid-layout">
+
+    <div class="card">
+      <h3>Datos Personales</h3>
+      <form [formGroup]="infoForm" (ngSubmit)="updateInfo()">
+        <div class="form-group">
+          <label>Nombre</label>
+          <input formControlName="nombre">
+        </div>
+        <div class="form-group">
+          <label>Apellido</label>
+          <input formControlName="apellido">
+        </div>
+        <div class="form-group">
+          <label>Email (No editable)</label>
+          <input [value]="user()?.email" disabled class="disabled-input">
+        </div>
+        <button class="btn-primary" [disabled]="infoForm.invalid || infoForm.pristine">
+          Guardar Cambios
+        </button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Cambiar Contraseña</h3>
+      <form [formGroup]="passForm" (ngSubmit)="changePassword()">
+        <div class="form-group">
+          <label>Contraseña Actual</label>
+          <input type="password" formControlName="currentPassword">
+        </div>
+
+        <div class="form-group">
+          <label>Nueva Contraseña</label>
+          <input type="password" formControlName="newPassword">
+          @if (passForm.get('newPassword')?.hasError('weakPassword') && passForm.get('newPassword')?.dirty) {
+            <small class="error-msg">Mínimo 8 carácteres, mayúscula y número.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label>Confirmar Nueva</label>
+          <input type="password" formControlName="confirmPassword">
+        </div>
+
+        <button class="btn-secondary" [disabled]="passForm.invalid">
+          Actualizar Contraseña
+        </button>
+      </form>
+    </div>
+
+  </div>
+</div>

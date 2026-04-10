@@ -1,0 +1,37 @@
+<div class="page-header">
+  <h2>Catálogo de Módulos (Marketplace)</h2>
+  <button class="btn-primary" (click)="openModal()">
+    + Nuevo Módulo
+  </button>
+</div>
+
+<app-data-table
+  [title]="'Módulos Disponibles'"
+  [columns]="columns"
+  [data]="modulesData()"
+  [isLoading]="loading()"
+  [actions]="actions"
+  (onAction)="handleAction($event)">
+</app-data-table>
+
+<app-modal [title]="currentId() ? 'Editar Módulo' : 'Nuevo Módulo'" [(isOpen)]="isModalOpen">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid">
+
+    <div class="form-group full-width">
+      <label>Nombre del Módulo</label>
+      <input formControlName="nombre" placeholder="Ej. Facturación Electrónica">
+    </div>
+
+    <div class="form-group full-width">
+      <label>Descripción (Marketing)</label>
+      <input formControlName="descripcion" placeholder="Genera facturas PDF/XML en un clic...">
+    </div>
+
+    <div class="form-actions full-width">
+      <button type="button" class="btn-secondary" (click)="isModalOpen.set(false)">Cancelar</button>
+      <button type="submit" class="btn-primary" [disabled]="form.invalid || isSubmitting()">
+        {{ isSubmitting() ? 'Guardando...' : 'Publicar' }}
+      </button>
+    </div>
+  </form>
+</app-modal>

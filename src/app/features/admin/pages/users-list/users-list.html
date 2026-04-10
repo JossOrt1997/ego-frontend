@@ -1,0 +1,78 @@
+<div class="page-header">
+  <h2>Equipo de Trabajo</h2>
+  <button class="btn-primary" (click)="openModal()">
+    + Nuevo Usuario
+  </button>
+</div>
+
+<app-data-table
+  [title]="'Usuarios del Sistema'"
+  [columns]="columns"
+  [data]="usersData()"
+  [isLoading]="loading()"
+  (onPageChange)="loadData($event)"
+  (onAction)="handleAction($event)">
+</app-data-table>
+
+<app-modal
+  [title]="currentId() ? 'Editar Usuario' : 'Registrar Empleado'"
+  [(isOpen)]="isModalOpen">
+
+  <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="form-grid">
+
+    <div class="form-group">
+      <label>Nombre</label>
+      <input formControlName="nombre" placeholder="Ej. Ana">
+    </div>
+
+    <div class="form-group">
+      <label>Apellido</label>
+      <input formControlName="apellido" placeholder="López">
+    </div>
+
+    <div class="form-group full-width">
+      <label>Correo Electrónico (Login)</label>
+      <input type="email" formControlName="email" placeholder="ana@empresa.com">
+
+      @if (userForm.get('email')?.hasError('serverError')) {
+        <span class="error-msg">{{ userForm.get('email')?.getError('serverError') }}</span>
+      }
+    </div>
+
+    <div class="form-group full-width">
+      <label>Rol / Permisos</label>
+      <select formControlName="rolId">
+        <option [ngValue]="null" disabled>-- Selecciona un Rol --</option>
+        @for (rol of rolesList(); track rol.id) {
+          <option [value]="rol.id">{{ rol.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group full-width">
+      <label>
+        {{ currentId() ? 'Nueva Contraseña (Opcional)' : 'Contraseña Inicial' }}
+      </label>
+      <input type="password" formControlName="password" placeholder="••••••">
+      @if (!currentId()) {
+        <small class="hint">Mínimo 6 caracteres.</small>
+      }
+    </div>
+
+    <div class="form-group full-width checkbox-row">
+      <label class="checkbox-container">
+        <input type="checkbox" formControlName="isActive">
+        <span class="checkmark"></span>
+        Usuario Activo (Permitir acceso)
+      </label>
+    </div>
+
+    <div class="form-actions full-width">
+      <button type="button" class="btn-secondary" (click)="isModalOpen.set(false)">Cancelar</button>
+      <button type="submit" class="btn-primary" [disabled]="userForm.invalid || isSubmitting()">
+        {{ isSubmitting() ? 'Guardando...' : 'Guardar Usuario' }}
+      </button>
+    </div>
+
+  </form>
+</app-modal>

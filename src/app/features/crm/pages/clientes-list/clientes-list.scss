@@ -1,0 +1,123 @@
+// Variables locales
+$primary-blue: #005A9C;
+$primary-dark: #003D6B;
+$text-color: #334155;
+$border-color: #cbd5e1;
+$bg-hover: #f1f5f9;
+$error-color: #ef4444;
+
+// --- 1. Encabezado de la Página y Botón Principal ---
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+
+  h2 {
+    color: $primary-dark;
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+}
+
+.btn-primary {
+  background-color: $primary-blue;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.2s;
+
+  &:hover:not(:disabled) {
+    background-color: $primary-dark;
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+.btn-secondary {
+  background: white;
+  border: 1px solid $border-color;
+  color: $text-color;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: $bg-hover;
+  }
+}
+
+// --- 2. Grid del Formulario (Modal) ---
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr; // Dos columnas
+  gap: 16px;
+  padding-top: 8px;
+
+  .full-width {
+    grid-column: 1 / -1; // Ocupa todo el ancho
+  }
+}
+
+// --- 3. Inputs y Labels ---
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $text-color;
+  }
+
+  input, select {
+    padding: 10px 12px;
+    border: 1px solid $border-color;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    color: $text-color;
+    width: 100%;
+    box-sizing: border-box; // Vital para que no se desborde
+    transition: all 0.2s;
+
+    &:focus {
+      outline: none;
+      border-color: $primary-blue;
+      box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.1);
+    }
+
+    &::placeholder {
+      color: #94a3b8;
+    }
+  }
+}
+
+// --- 4. Mensajes de Error ---
+.error-msg, .text-red-500 {
+  color: $error-color;
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+
+// --- 5. Footer del Formulario ---
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid $border-color;
+}

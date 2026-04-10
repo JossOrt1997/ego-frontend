@@ -1,0 +1,42 @@
+<div class="page-header">
+  <h2>Gestión de Almacenes</h2>
+  <button class="btn-primary" (click)="openModal()">
+    + Nuevo Almacén
+  </button>
+</div>
+
+<app-data-table
+  [title]="'Sucursales y Bodegas'"
+  [columns]="columns"
+  [data]="almacenesData()"
+  [isLoading]="loading()"
+  [actions]="actions"
+  (onPageChange)="loadData($event)"
+  (onAction)="handleAction($event)">
+</app-data-table>
+
+<app-modal
+  [title]="currentId() ? 'Editar Almacén' : 'Registrar Almacén'"
+  [(isOpen)]="isModalOpen">
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid">
+
+    <div class="form-group full-width">
+      <label>Nombre</label>
+      <input formControlName="nombre" placeholder="Ej. Bodega Central">
+    </div>
+
+    <div class="form-group full-width">
+      <label>Dirección</label>
+      <input formControlName="direccion" placeholder="Calle, Número, Colonia...">
+    </div>
+
+    <div class="form-actions full-width">
+      <button type="button" class="btn-secondary" (click)="isModalOpen.set(false)">Cancelar</button>
+      <button type="submit" class="btn-primary" [disabled]="form.invalid || isSubmitting()">
+        {{ isSubmitting() ? 'Guardando...' : 'Guardar' }}
+      </button>
+    </div>
+
+  </form>
+</app-modal>

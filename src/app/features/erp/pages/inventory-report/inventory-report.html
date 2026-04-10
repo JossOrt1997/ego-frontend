@@ -1,0 +1,17 @@
+<div class="page-header">
+  <div>
+    <h2>Reporte Global de Existencias</h2>
+    <p class="subtitle">Visibilidad total de stock por almacén</p>
+  </div>
+  <button class="btn-secondary" (click)="exportReport()">
+    ⬇️ Exportar
+  </button>
+</div>
+
+<app-data-table
+  [title]="'Kardex de Inventario'"
+  [columns]="columns"
+  [data]="data()"
+  [isLoading]="loading()"
+  (onPageChange)="loadData($event)">
+</app-data-table>
