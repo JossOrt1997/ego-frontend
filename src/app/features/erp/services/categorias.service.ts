@@ -3,11 +3,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse, PageResponse, Categoria } from '../../../core/models/api.models';
+import { toPage, unwrapResponse } from '../../../core/models/http-adapters';
 
 @Injectable({ providedIn: 'root' })
 export class CategoriasService {
   private http = inject(HttpClient);
-  private readonly API_URL = `${environment.apiUrl}/categorias`;
+  private readonly API_URL = `${environment.apiUrl}/v1/categorias`;
 
   // Para la Tabla (Paginado)
   getAll(page: number = 0, size: number = 10, search: string = ''): Observable<PageResponse<Categoria>> {
@@ -18,23 +19,8 @@ export class CategoriasService {
 
     if (search) params = params.set('search', search);
 
-    return this.http.get<ApiResponse<any>>(this.API_URL, { params }).pipe(
-      map(res => {
-        // Adaptador por si el backend devuelve lista directa en lugar de página
-        const data = res.data;
-        if (Array.isArray(data)) {
-          return {
-            content: data,
-            number: 0,
-            size: data.length,
-            totalElements: data.length,
-            totalPages: 1,
-            last: true
-          };
-        }
-        return data; // Si ya es PageResponse
-      })
-    );
+    return this.http.get<ApiResponse<PageResponse<Categoria> | Categoria[]> | PageResponse<Categoria> | Categoria[]>(this.API_URL, { params })
+      .pipe(map(res => toPage(unwrapResponse<PageResponse<Categoria> | Categoria[]>(res))));
   }
 
   // Para Selectores (Lista simple)
@@ -43,13 +29,13 @@ export class CategoriasService {
   }
 
   create(categoria: Partial<Categoria>): Observable<Categoria> {
-    return this.http.post<ApiResponse<Categoria>>(this.API_URL, categoria)
-      .pipe(map(res => res.data));
+    return this.http.post<ApiResponse<Categoria> | Categoria>(this.API_URL, categoria)
+      .pipe(map(res => unwrapResponse<Categoria>(res)));
   }
 
   update(id: number, categoria: Partial<Categoria>): Observable<Categoria> {
-    return this.http.put<ApiResponse<Categoria>>(`${this.API_URL}/${id}`, categoria)
-      .pipe(map(res => res.data));
+    return this.http.put<ApiResponse<Categoria> | Categoria>(`${this.API_URL}/${id}`, categoria)
+      .pipe(map(res => unwrapResponse<Categoria>(res)));
   }
 
   delete(id: number): Observable<void> {

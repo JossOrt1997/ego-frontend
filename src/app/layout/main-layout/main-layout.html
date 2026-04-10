@@ -56,47 +56,10 @@
           </a>
         </li>
 
-        <li class="section-title">Administración</li>
-
+        <li class="section-title">Operaciones</li>
         <li>
-          <a routerLink="/usuarios" routerLinkActive="active">
-            <i class="icon">🛡️</i> Usuarios
-          </a>
-        </li>
-
-        <li>
-          <a routerLink="/auditoria" routerLinkActive="active">
-            <i class="icon">📜</i> Auditoría
-          </a>
-        </li>
-
-        @if (currentUser()?.rol === 'ADMIN') {
-          <li>
-            <a routerLink="/admin/roles" routerLinkActive="active">
-              <i class="icon">🔑</i> Roles y Permisos
-            </a>
-          </li>
-        }
-
-        @if (currentUser()?.rol === 'SUPER_ADMIN') {
-          <li class="section-title">Global (Super)</li>
-          <li>
-            <a routerLink="/superadmin/empresas" routerLinkActive="active">
-              <i class="icon">🏢</i> Empresas
-            </a>
-          </li>
-          <li>
-            <a routerLink="/superadmin/modulos" routerLinkActive="active">
-              <i class="icon">🧩</i> Gestión Módulos
-            </a>
-          </li>
-        }
-
-        <li class="section-title">Premium</li>
-        <li>
-          <a routerLink="/modulos" routerLinkActive="active" class="link-premium">
-            <i class="icon">💎</i> Módulos Extra
-            @if (!isPro()) { <span class="lock">🔒</span> }
+          <a routerLink="/ventas/nueva" routerLinkActive="active">
+            <i class="icon">🧾</i> Nueva Venta
           </a>
         </li>
 

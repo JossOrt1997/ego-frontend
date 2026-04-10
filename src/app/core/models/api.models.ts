@@ -1,8 +1,8 @@
 export interface ApiResponse<T> {
-  success: boolean;
+  success?: boolean;
   data: T;
-  error: string | null;
-  details: ValidationError[] | null;
+  error?: string | null;
+  details?: ValidationError[] | null;
 }
 
 export interface ValidationError {
@@ -42,7 +42,6 @@ export interface User {
 export interface LoginResponse {
   accessToken: string;
   refreshToken: string;
-  usuario: User;
 }
 
 export interface Cliente {

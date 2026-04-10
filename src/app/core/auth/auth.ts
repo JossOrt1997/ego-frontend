@@ -3,13 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { map, tap, catchError, Observable, throwError, switchMap, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse, LoginResponse, User } from '../models/api.models';
+import { unwrapResponse } from '../models/http-adapters';
 
 export interface RegisterRequest {
-  nombre: string;
   email: string;
   password: string;
   nombreEmpresa: string;
-  plan: 'FREE';
 }
 
 @Injectable({
@@ -17,7 +16,8 @@ export interface RegisterRequest {
 })
 export class AuthService {
   private http = inject(HttpClient);
-  private readonly API_URL = `${environment.apiUrl}/auth`;
+  private readonly API_URL = `${environment.apiUrl}/v1/auth`;
+  private readonly TEST_ENDPOINT_URL = `${environment.apiUrl}/v1/test/hello`;
 
   #currentUser = signal<User | null>(null);
   currentUser = this.#currentUser.asReadonly();
@@ -30,32 +30,23 @@ export class AuthService {
 
   // --- LOGIN ---
   login(credentials: { email: string; password: string }): Observable<User> {
-    return this.http.post<ApiResponse<LoginResponse>>(`${this.API_URL}/login`, credentials).pipe(
-      map(res => res.data),
+    return this.http.post<ApiResponse<LoginResponse> | LoginResponse>(`${this.API_URL}/login`, credentials).pipe(
+      map(res => unwrapResponse<LoginResponse>(res)),
       tap(data => this.saveSession(data)), // Guarda tokens
-      switchMap(() => this.getProfile()),  // Encadena para obtener datos completos
-      tap(user => this.saveUserToStorage(user))
-    );
-  }
-
-  // --- REGISTER ---
-  register(data: RegisterRequest): Observable<User> {
-    return this.http.post<ApiResponse<LoginResponse>>(`${this.API_URL}/register`, data).pipe(
-      map(res => res.data),
-      tap(data => {
-        this.saveSession(data); // Reutilizamos saveSession
-        // Nota: Si el backend no loguea automáticamente al registrar,
-        // aquí tendrías que hacer login manual. Asumimos que devuelve tokens.
-      }),
       switchMap(() => this.getProfile()),
       tap(user => this.saveUserToStorage(user))
     );
   }
 
+  // --- REGISTER ---
+  register(data: RegisterRequest): Observable<void> {
+    return this.http.post<void>(`${this.API_URL}/register`, data).pipe(map(() => void 0));
+  }
+
   // --- PERFIL ---
   getProfile(): Observable<User> {
-    return this.http.get<ApiResponse<User>>(`${this.API_URL}/me`).pipe(
-      map(res => res.data),
+    return this.http.get<string>(this.TEST_ENDPOINT_URL).pipe(
+      map((message) => this.mapTestMessageToUser(message)),
       tap(user => {
         this.#currentUser.set(user);
         this.saveUserToStorage(user);
@@ -76,8 +67,8 @@ export class AuthService {
     const token = localStorage.getItem('ida_refresh_token');
     if (!token) return throwError(() => new Error('No refresh token'));
 
-    return this.http.post<ApiResponse<LoginResponse>>(`${this.API_URL}/refresh-token`, { refreshToken: token }).pipe(
-      map(res => res.data),
+    return this.http.post<ApiResponse<LoginResponse> | LoginResponse>(`${this.API_URL}/refresh`, { refreshToken: token }).pipe(
+      map(res => unwrapResponse<LoginResponse>(res)),
       tap(data => this.saveSession(data)),
       map(data => data.accessToken),
       catchError(err => {
@@ -121,6 +112,43 @@ export class AuthService {
       } catch {
         this.clearSession();
       }
+    }
+  }
+
+  private mapTestMessageToUser(message: string): User {
+    const emailMatch = /Hola\s+(.+?)!/.exec(message || '');
+    const email = emailMatch?.[1] || 'usuario@ida.local';
+
+    const stored = this.#currentUser();
+    const tokenRole = this.extractRoleFromToken(this.getToken());
+
+    return {
+      id: stored?.id ?? 0,
+      email,
+      nombre: stored?.nombre || email.split('@')[0],
+      rol: tokenRole || stored?.rol || stored?.rolNombre || 'ADMIN',
+      rolNombre: tokenRole || stored?.rolNombre || stored?.rol || 'ADMIN',
+      plan: stored?.plan || 'FREE',
+      empresaId: stored?.empresaId ?? 0,
+      authorities: stored?.authorities || []
+    };
+  }
+
+  private extractRoleFromToken(token: string | null): string | null {
+    if (!token) {
+      return null;
+    }
+
+    const parts = token.split('.');
+    if (parts.length < 2) {
+      return null;
+    }
+
+    try {
+      const payload = JSON.parse(atob(parts[1]));
+      return typeof payload.rol === 'string' ? payload.rol : null;
+    } catch {
+      return null;
     }
   }
 }

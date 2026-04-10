@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { ApiResponse, PageResponse, Producto, Categoria } from '../../../core/models/api.models';
 import {environment} from '../../../../environments/environment';
+import { toPage, unwrapResponse } from '../../../core/models/http-adapters';
 
 
 export interface AjusteStockRequest {
@@ -19,7 +20,7 @@ export interface AjusteStockRequest {
 
 export class ProductosService {
   private http = inject(HttpClient);
-  private readonly API_URL = environment.apiUrl;
+  private readonly API_URL = `${environment.apiUrl}/v1`;
 
   // --- PRODUCTOS ---
 
@@ -31,18 +32,18 @@ export class ProductosService {
 
     if (search) params = params.set('search', search);
 
-    return this.http.get<ApiResponse<PageResponse<Producto>>>(`${this.API_URL}/productos`, { params })
-      .pipe(map(res => res.data));
+    return this.http.get<ApiResponse<PageResponse<Producto> | Producto[]> | PageResponse<Producto> | Producto[]>(`${this.API_URL}/productos`, { params })
+      .pipe(map(res => toPage(unwrapResponse<PageResponse<Producto> | Producto[]>(res))));
   }
 
   create(producto: Partial<Producto>): Observable<Producto> {
-    return this.http.post<ApiResponse<Producto>>(`${this.API_URL}/productos`, producto)
-      .pipe(map(res => res.data));
+    return this.http.post<ApiResponse<Producto> | Producto>(`${this.API_URL}/productos`, producto)
+      .pipe(map(res => unwrapResponse<Producto>(res)));
   }
 
   update(id: number, producto: Partial<Producto>): Observable<Producto> {
-    return this.http.put<ApiResponse<Producto>>(`${this.API_URL}/productos/${id}`, producto)
-      .pipe(map(res => res.data));
+    return this.http.put<ApiResponse<Producto> | Producto>(`${this.API_URL}/productos/${id}`, producto)
+      .pipe(map(res => unwrapResponse<Producto>(res)));
   }
 
   delete(id: number): Observable<void> {
@@ -53,16 +54,17 @@ export class ProductosService {
   // --- CATEGORÍAS (Para el Dropdown) ---
 
   getCategorias(): Observable<Categoria[]> {
-    // Asumimos que este endpoint devuelve una lista sin paginar o usamos la primera página
-    return this.http.get<ApiResponse<any>>(`${this.API_URL}/categorias`)
-      .pipe(map(res => {
-        // Si el backend devuelve paginación, extraemos el contenido. Si es lista directa, la devolvemos.
-        return Array.isArray(res.data) ? res.data : (res.data.content || []);
-      }));
+    return this.http.get<ApiResponse<PageResponse<Categoria> | Categoria[]> | PageResponse<Categoria> | Categoria[]>(`${this.API_URL}/categorias`)
+      .pipe(
+        map(res => {
+          const data = unwrapResponse<PageResponse<Categoria> | Categoria[]>(res);
+          return Array.isArray(data) ? data : data.content;
+        })
+      );
   }
 
   adjustStock(ajuste: AjusteStockRequest): Observable<any> {
-    return this.http.post<ApiResponse<any>>(`${this.API_URL}/inventarios/ajustar`, ajuste)
-      .pipe(map(res => res.data));
+    return this.http.post<ApiResponse<any> | any>(`${this.API_URL}/inventario/ajustar`, ajuste)
+      .pipe(map(res => unwrapResponse<any>(res)));
   }
 }

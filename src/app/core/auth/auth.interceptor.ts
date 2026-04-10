@@ -23,7 +23,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
       // Si el error es 401 y NO estamos intentando loguearnos o refrescar
-      if (error.status === 401 && !req.url.includes('auth/login') && !req.url.includes('auth/refresh-token')) {
+      if (error.status === 401 && !req.url.includes('auth/login') && !req.url.includes('auth/refresh')) {
 
         // Intentar refrescar el token silenciosamente
         return authService.refreshToken().pipe(

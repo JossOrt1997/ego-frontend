@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { ApiResponse, PageResponse } from '../../../core/models/api.models';
 import {environment} from '../../../../environments/environment';
+import { toPage, unwrapResponse } from '../../../core/models/http-adapters';
 
 export interface Almacen {
   id: number;
@@ -13,7 +14,7 @@ export interface Almacen {
 @Injectable({ providedIn: 'root' })
 export class AlmacenesService {
   private http = inject(HttpClient);
-  private readonly API_URL = `${environment.apiUrl}/almacenes`;
+  private readonly API_URL = `${environment.apiUrl}/v1/almacenes`;
 
   // 1. getAll: Adaptado para convertir Array -> PageResponse
   getAll(page: number = 0, size: number = 10, search: string = ''): Observable<PageResponse<Almacen>> {
@@ -21,21 +22,8 @@ export class AlmacenesService {
     let params = new HttpParams();
     if (search) params = params.set('search', search);
 
-    return this.http.get<ApiResponse<Almacen[]>>(this.API_URL, { params }) // <--- Esperamos Almacen[]
-      .pipe(map(res => {
-        const data = res.data || [];
-
-        // 👇 TRUCO: Envolvemos la lista en una estructura de página falsa
-        // para que el DataTableComponent la pueda leer (.content)
-        return {
-          content: data,
-          number: 0,
-          size: data.length,
-          totalElements: data.length,
-          totalPages: 1,
-          last: true
-        };
-      }));
+    return this.http.get<ApiResponse<PageResponse<Almacen> | Almacen[]> | PageResponse<Almacen> | Almacen[]>(this.API_URL, { params })
+      .pipe(map(res => toPage(unwrapResponse<PageResponse<Almacen> | Almacen[]>(res))));
   }
 
   // 2. getList: Ahora es más simple, reutiliza la lógica anterior
@@ -46,13 +34,13 @@ export class AlmacenesService {
   }
 
   create(almacen: Partial<Almacen>): Observable<Almacen> {
-    return this.http.post<ApiResponse<Almacen>>(this.API_URL, almacen)
-      .pipe(map(res => res.data));
+    return this.http.post<ApiResponse<Almacen> | Almacen>(this.API_URL, almacen)
+      .pipe(map(res => unwrapResponse<Almacen>(res)));
   }
 
   update(id: number, almacen: Partial<Almacen>): Observable<Almacen> {
-    return this.http.put<ApiResponse<Almacen>>(`${this.API_URL}/${id}`, almacen)
-      .pipe(map(res => res.data));
+    return this.http.put<ApiResponse<Almacen> | Almacen>(`${this.API_URL}/${id}`, almacen)
+      .pipe(map(res => unwrapResponse<Almacen>(res)));
   }
 
   delete(id: number): Observable<void> {

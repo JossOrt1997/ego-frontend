@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth';
 import { ApiResponse } from '../../../core/models/api.models';
 import {environment} from '../../../../environments/environment';
+import { unwrapResponse } from '../../../core/models/http-adapters';
 
 export interface DashboardStats {
   // Campos comunes
@@ -23,16 +24,26 @@ export interface DashboardStats {
 export class DashboardService {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
+  private readonly MAIN_FALLBACK_ENDPOINT = `${environment.apiUrl}/v1/test/hello`;
 
   getStats(): Observable<DashboardStats> {
     const rol = this.auth.currentUser()?.rol;
 
-    // Decidimos la URL según el rol
-    const endpoint = rol === 'SUPER_ADMIN'
-      ? '/superadmin/dashboard-stats'
-      : '/dashboard-stats';
+    if (rol === 'SUPER_ADMIN') {
+      return this.http
+        .get<ApiResponse<DashboardStats> | DashboardStats>(`${environment.apiUrl}/v1/superadmin/dashboard-stats`)
+        .pipe(map(res => unwrapResponse<DashboardStats>(res)));
+    }
 
-    return this.http.get<ApiResponse<DashboardStats>>(`${environment.apiUrl}${endpoint}`)
-      .pipe(map(res => res.data));
+    return this.http
+      .get<string>(this.MAIN_FALLBACK_ENDPOINT)
+      .pipe(
+        map(() => ({
+          totalUsuarios: 1,
+          ventasMes: 0,
+          clientesActivos: 0,
+          productosBajoStock: 0
+        }))
+      );
   }
 }

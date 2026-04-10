@@ -22,9 +22,7 @@ export class RegisterComponent {
   isLoading = signal(false);
 
   registerForm = this.fb.group({
-    nombre: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, Validators.email]],
-    // Uso del validador de contraseña fuerte
     password: ['', [Validators.required, CustomValidators.strongPassword]],
     nombreEmpresa: ['', [Validators.required]]
   });
@@ -41,17 +39,15 @@ export class RegisterComponent {
     const val = this.registerForm.value;
 
     const payload: RegisterRequest = {
-      nombre: val.nombre!,
       email: val.email!,
       password: val.password!,
-      nombreEmpresa: val.nombreEmpresa!,
-      plan: 'FREE'
+      nombreEmpresa: val.nombreEmpresa!
     };
 
     this.authService.register(payload).subscribe({
       next: () => {
-        this.toast.success('¡Cuenta creada con éxito! Bienvenido a IDA.');
-        this.router.navigate(['/dashboard']);
+        this.toast.success('Cuenta creada con exito. Ahora inicia sesion.');
+        this.router.navigate(['/login']);
       },
       error: (err) => {
         this.isLoading.set(false);

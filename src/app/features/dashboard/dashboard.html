@@ -6,10 +6,8 @@
       <p>Aquí tienes el resumen de hoy, {{ today | date:'fullDate' }}</p>
     </div>
     <div class="actions">
-      @if (user()?.rol === 'ADMIN') {
-        <a routerLink="/ventas/nueva" class="btn-quick">💰 Nueva Venta</a>
-        <a routerLink="/clientes" class="btn-quick">👥 Nuevo Cliente</a>
-      }
+      <a routerLink="/ventas/nueva" class="btn-quick">Nueva Venta</a>
+      <a routerLink="/clientes" class="btn-quick">Gestionar Clientes</a>
     </div>
   </header>
 
@@ -17,7 +15,6 @@
     <div class="loading-state">Cargando indicadores...</div>
   } @else {
 
-    @if (user()?.rol !== 'SUPER_ADMIN') {
       <div class="kpi-grid">
 
         <div class="kpi-card blue">
@@ -44,58 +41,19 @@
           </div>
         </div>
 
-        <div class="kpi-card purple">
-          <div class="icon">🛡️</div>
-          <div class="data">
-            <span class="label">Usuarios Equipo</span>
-            <span class="value">{{ stats()?.totalUsuarios }}</span>
-          </div>
-        </div>
-
       </div>
 
       <div class="recent-section">
         <h3>Accesos Rápidos</h3>
         <div class="shortcuts">
           <a routerLink="/productos" class="shortcut-card">
-            <span>📦</span> Ver Inventario
+            <span>📦</span> Catalogo de Productos
           </a>
-          <a routerLink="/ventas" class="shortcut-card">
-            <span>📄</span> Historial Ventas
+          <a routerLink="/inventario" class="shortcut-card">
+            <span>📄</span> Reporte de Inventario
           </a>
         </div>
       </div>
-    }
-
-    @if (user()?.rol === 'SUPER_ADMIN') {
-      <div class="kpi-grid">
-
-        <div class="kpi-card dark">
-          <div class="icon">🏢</div>
-          <div class="data">
-            <span class="label">Total Empresas</span>
-            <span class="value">{{ stats()?.totalEmpresas }}</span>
-          </div>
-        </div>
-
-        <div class="kpi-card blue">
-          <div class="icon">👥</div>
-          <div class="data">
-            <span class="label">Total Usuarios</span>
-            <span class="value">{{ stats()?.totalUsuarios }}</span>
-          </div>
-        </div>
-
-        <div class="kpi-card gold">
-          <div class="icon">🏆</div>
-          <div class="data">
-            <span class="label">Plan Popular</span>
-            <span class="value">{{ stats()?.planMasPopular || 'N/A' }}</span>
-          </div>
-        </div>
-
-      </div>
-    }
 
   }
 </div>

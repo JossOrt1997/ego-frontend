@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RolesService } from '../../services/roles.service';
+import { RolesService, PermisoRequest } from '../../services/roles.service';
 import { ToastService } from '../../../../core/services/toast.service'; // <--- NUEVO
 import { Rol, PERMISOS_CATALOGO } from '../../../../core/models/api.models';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
@@ -18,7 +18,7 @@ export class RolesManagerComponent {
   private toast = inject(ToastService); // <--- Inyectar
 
   roles = signal<Rol[]>([]);
-  catalogo = PERMISOS_CATALOGO;
+  catalogo = PERMISOS_CATALOGO.filter((m) => m.module === 'CRM' || m.module === 'ERP');
 
   isModalOpen = signal(false);
   currentRol = signal<Rol | null>(null);
@@ -38,7 +38,7 @@ export class RolesManagerComponent {
 
   openEdit(rol: Rol) {
     this.currentRol.set(rol);
-    this.selectedPermisos.set(new Set(rol.permisos || []));
+    this.selectedPermisos.set(new Set());
     this.isModalOpen.set(true);
   }
 
@@ -61,19 +61,45 @@ export class RolesManagerComponent {
     if (!rolId) return;
 
     this.isSubmitting.set(true);
-    const listaPermisos = Array.from(this.selectedPermisos());
+    const selected = this.selectedPermisos();
+    const payloads: PermisoRequest[] = this.catalogo.map((grupo) => {
+      const mk = (accion: string) => `${grupo.module}_${accion}`;
+      return {
+        rolId,
+        moduloId: grupo.module === 'CRM' ? 1 : 2,
+        permisos: {
+          crear: selected.has(mk('CREAR')),
+          leer: selected.has(mk('LEER')),
+          actualizar: selected.has(mk('ACTUALIZAR')),
+          borrar: selected.has(mk('BORRAR'))
+        }
+      };
+    });
 
-    this.rolesService.updatePermisos(rolId, listaPermisos).subscribe({
-      next: () => {
-        this.toast.success('Permisos actualizados correctamente'); // <--- TOAST
-        this.isModalOpen.set(false);
-        this.isSubmitting.set(false);
-        this.loadRoles();
-      },
-      error: () => {
-        this.toast.error('Error al guardar permisos');
-        this.isSubmitting.set(false);
-      }
+    let done = 0;
+    let failed = false;
+
+    payloads.forEach((payload) => {
+      this.rolesService.updatePermisos(payload).subscribe({
+        next: () => {
+          done += 1;
+          if (done === payloads.length && !failed) {
+            this.toast.success('Permisos actualizados correctamente');
+            this.isModalOpen.set(false);
+            this.isSubmitting.set(false);
+            this.loadRoles();
+          }
+        },
+        error: () => {
+          if (failed) {
+            return;
+          }
+
+          failed = true;
+          this.toast.error('Error al guardar permisos');
+          this.isSubmitting.set(false);
+        }
+      });
     });
   }
 }

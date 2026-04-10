@@ -1,59 +1,70 @@
-# IdaFrontend
+# ida-frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.0.
+Frontend Angular adaptado para la replica de backend en `ida-backend`.
 
-## Development server
+## Alcance funcional
 
-To start a local development server, run:
+- Login y registro de empresa/usuario.
+- CRUD de clientes (`/api/v1/clientes`).
+- CRUD de productos (`/api/v1/productos`).
+- CRUD de almacenes (`/api/v1/almacenes`).
+- CRUD de categorias (`/api/v1/categorias`).
+- Reporte de inventario y ajustes (`/api/v1/inventario`, `/api/v1/inventario/ajustar`).
+- Ventas POS (`/api/v1/ventas`).
 
-```bash
-ng serve
-```
+## Requisitos
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Node.js 22+
+- npm 10+
+- Backend corriendo en puerto `8080`
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Ejecutar en desarrollo
 
 ```bash
-ng generate --help
+npm ci
+npm start
 ```
 
-## Building
+La app queda en `http://localhost:4200` y usa proxy de `/api` hacia `http://127.0.0.1:8080`.
 
-To build the project run:
+## Build
 
 ```bash
-ng build
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## Docker
 
 ```bash
-ng test
+docker build -t ida-frontend .
+docker run --rm -p 8081:80 ida-frontend
 ```
 
-## Running end-to-end tests
+## Orquestacion full stack
 
-For end-to-end (e2e) testing, run:
+Desde `ida-frontend` puedes controlar frontend + backend + bd y ramas git de ambos repos:
 
 ```bash
-ng e2e
+./scripts/egoctl.sh up
+./scripts/egoctl.sh logs
+./scripts/egoctl.sh down
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Comandos de ramas en ambos repos (`ego-frontend` y `ego-backend`):
 
-## Additional Resources
+```bash
+./scripts/egoctl.sh branch ensure
+./scripts/egoctl.sh branch main
+./scripts/egoctl.sh branch develop
+./scripts/egoctl.sh branch feature mi-cambio
+./scripts/egoctl.sh branch status
+./scripts/egoctl.sh branch push
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Flujo de ramas sugerido
+
+- `main`: produccion
+- `develop`: integracion continua
+- `feature/*`: desarrollo por funcionalidad
+
+Con cada push/PR a `main` o `develop`, GitHub Actions ejecuta build del frontend.
